@@ -80,7 +80,7 @@ COPY fixtures fixtures
 
 FROM test-base AS test-info
 ARG TEST_BASE_TYPE
-COPY test-info-common.bats test-info-${TEST_BASE_TYPE}.bats ./
+COPY test_helper.bash test-info-common.bats test-info-${TEST_BASE_TYPE}.bats ./
 RUN ./test-info-common.bats && ./test-info-${TEST_BASE_TYPE}.bats
 
 FROM test-base AS test-windres
@@ -92,7 +92,7 @@ COPY test-apt.bats test_helper.bash ./
 RUN --mount=type=cache,target=/pkg-cache,sharing=locked [ ! -f /etc/debian_version ] || ./test-apt.bats
 
 FROM test-base AS test-apk
-COPY test-apk.bats .
+COPY test-apk.bats test_helper.bash ./
 RUN --mount=type=cache,target=/pkg-cache,sharing=locked [ ! -f /etc/alpine-release ] || ./test-apk.bats
 
 FROM test-base AS test-verify

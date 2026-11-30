@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 
+# Run against a temporary os-release, preserving the original file or symlink.
+with_os_release() (
+  mv /etc/os-release "$BATS_TEST_TMPDIR/os-release" || return 1
+  trap 'mv -f "$BATS_TEST_TMPDIR/os-release" /etc/os-release' EXIT
+  printf 'ID="%s"\nID_LIKE="%s"\nVERSION_ID="%s"\n' "$1" "$2" "$3" > /etc/os-release
+  shift 3
+  "$@"
+)
+
 add() {
   if [ -f /etc/alpine-release ]; then
     apk add "$@"
