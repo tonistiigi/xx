@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
 load 'assert'
+load 'test_helper'
 
 bats_require_minimum_version 1.5.0
 
@@ -39,7 +40,7 @@ bats_require_minimum_version 1.5.0
   assert_output "busybox"
 }
 
-@test "cross" {
+cross_install() {
   target="arm64"
   if [ "$(xx-info arch)" = "arm64" ]; then target="amd64"; fi
   export TARGETARCH=$target
@@ -61,6 +62,14 @@ bats_require_minimum_version 1.5.0
   assert_success
   [ ! -d "/$(xx-info)" ]
   unset TARGETARCH
+}
+
+@test "cross" {
+  cross_install
+}
+
+@test "cross on an Alpine derivative" {
+  with_os_release dhi alpine "$(xx-info os-version)" cross_install
 }
 
 @test "skip-nolinux" {

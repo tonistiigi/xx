@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
 load 'assert'
+load 'test_helper'
 
 @test "arch os filled" {
   assert_equal "$(uname -m)" "$(xx-info march)"
@@ -27,6 +28,42 @@ load 'assert'
 
   assert_success
   assert_output "aarch64-unknown-linux-gnu"
+}
+
+@test "use the first supported ID_LIKE for a derivative" {
+  TARGETPLATFORM=linux/amd64 run with_os_release dhi "unlisted alpine debian" 3.24 xx-info env
+  assert_success
+  assert_line "XX_VENDOR=alpine"
+  assert_line "XX_LIBC=musl"
+  assert_line "XX_TRIPLE=x86_64-alpine-linux-musl"
+  assert_line "XX_PKG_ARCH=x86_64"
+  assert_line "XX_OS_VERSION=3.24"
+
+  TARGETPLATFORM=linux/arm/v7 run with_os_release dhi debian 13 xx-info env
+  assert_success
+  assert_line "XX_VENDOR=debian"
+  assert_line "XX_LIBC=gnu"
+  assert_line "XX_TRIPLE=arm-linux-gnueabihf"
+  assert_line "XX_PKG_ARCH=armhf"
+}
+
+@test "prefer a supported ID and preserve an unrecognized ID without a supported relative" {
+  run with_os_release ubuntu debian 24.04 xx-info vendor
+  assert_success
+  assert_output "ubuntu"
+
+  TARGETPLATFORM=linux/amd64 run with_os_release custom unlisted 1 xx-info triple
+  assert_success
+  assert_output "x86_64-custom-linux-gnu"
+}
+
+@test "vendor override selects the package architecture while libc follows the distro" {
+  TARGETPLATFORM=linux/arm/v7 XX_VENDOR=rocky run with_os_release dhi alpine 3.24 xx-info env
+  assert_success
+  assert_line "XX_VENDOR=rocky"
+  assert_line "XX_LIBC=musl"
+  assert_line "XX_TRIPLE=arm-linux-musleabihf"
+  assert_line "XX_PKG_ARCH=armv7hl"
 }
 
 @test "is-cross" {
