@@ -280,6 +280,21 @@ EOF
   assert_line "Package: gcc-i686-linux-gnu"
 }
 
+@test "mips cross-toolchain from the host archive" {
+  export TARGETPLATFORM=linux/mipsle
+  if ! xx-info is-cross; then skip; fi
+  if ! apt-cache show g++-mipsel-linux-gnu >/dev/null 2>&1; then
+    skip "MIPS cross-compiler unavailable in the host archive"
+  fi
+  arches=$(dpkg --print-foreign-architectures)
+  run xx-apt-get install -y g++ xx-c-essentials xx-cxx-essentials
+  assert_success
+  assert_equal "$(dpkg --print-foreign-architectures)" "$arches"
+  echo 'int main() { return 0; }' | mipsel-linux-gnu-g++ -x c++ - -o "$BATS_TEST_TMPDIR/main"
+  run xx-verify "$BATS_TEST_TMPDIR/main"
+  assert_success
+}
+
 @test "riscv64" {
   if ! supportRiscV; then
     skip "RISC-V not supported"

@@ -93,11 +93,15 @@ for a in "$@"; do
   esac
 done
 
-# these are not supported yet
+crosspackages=
 case "${TARGETARCH}" in
   mips*)
-    echo >&2 "skipping packages installation on ${XX_ARCH}"
-    exit 0
+    exitnolinux
+    if xx-info is-cross; then
+      # Use the host archive's MIPS toolchains without requiring a MIPS archive.
+      crosspackages=1
+      XX_APT_PREFER_CROSS=1
+    fi
     ;;
   riscv*)
     if [ -z "$XX_APT_FORCE_RISCV64" ]; then
@@ -233,7 +237,7 @@ if [ "$TARGETARCH" = "riscv64" ] && [ "$(xx-info vendor)" = "debian" ] && [ "$(d
 fi
 
 if ! dpkg --print-foreign-architectures | grep "$XX_PKG_ARCH" >/dev/null; then
-  if [ "$XX_OS" = "linux" ]; then
+  if [ "$XX_OS" = "linux" ] && [ -z "$crosspackages" ]; then
     if [ "$(xx-info vendor)" = "ubuntu" ] && [ -z "$nocross" ]; then
       # ubuntu uses different repositories for amd64/386 and rest of the architectures
       # so we need to fix the sources.list and add new ones
@@ -260,13 +264,17 @@ fi
 
 # prefer the version of the distro default gcc, then the newest available
 gccvers="$(apt-cache depends gcc 2>/dev/null | sed -n 's/^ *Depends: gcc-\([0-9][0-9]*\)$/\1/p' | head -n 1) 16 15 14 13 12 11 10 9"
+devsuffix=":${XX_PKG_ARCH}"
+if [ -n "$crosspackages" ]; then
+  devsuffix="-${XX_PKG_ARCH}-cross"
+fi
 packages2=
 for p in ${packages}; do
   if [ "${p}" = "xx-c-essentials" ]; then
     p="libc6-dev"
     libgccVer=
     for gccver in ${gccvers}; do
-      if checkpkg "libgcc-${gccver}-dev:${XX_PKG_ARCH}" >/dev/null 2>/dev/null; then
+      if checkpkg "libgcc-${gccver}-dev${devsuffix}" >/dev/null 2>/dev/null; then
         libgccVer=$gccver
         break
       fi
@@ -278,7 +286,7 @@ for p in ${packages}; do
   elif [ "${p}" = "xx-cxx-essentials" ]; then
     libstdcxxVer=
     for gccver in ${gccvers}; do
-      if checkpkg "libstdc++-${gccver}-dev:${XX_PKG_ARCH}" >/dev/null 2>/dev/null; then
+      if checkpkg "libstdc++-${gccver}-dev${devsuffix}" >/dev/null 2>/dev/null; then
         libstdcxxVer=$gccver
         break
       fi
