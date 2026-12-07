@@ -121,6 +121,8 @@ Go builds that don't depend on system packages can additionally target MacOS and
 
 `xx-info` command returns normalized information about the current build context. It allows you to get various information about your build target and configuration and avoid the need for converting from one format to another in your own code. Invoking `xx-info` without any additional arguments will invoke `xx-info triple`.
 
+For a derivative distribution, `xx-info` checks the build image's `/etc/os-release`. If `ID` is unrecognized, the first supported distribution in `ID_LIKE` supplies the default vendor, libc, and package architecture. If none match, `xx-info` keeps the original `ID`.
+
 ### Parsing current target
 
 - `xx-info os` - prints operating system component of TARGETPLATFORM (linux,darwin,windows,wasi)

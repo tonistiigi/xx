@@ -119,12 +119,29 @@ if [ -n "$TARGETPLATFORM" ]; then
   fi
 fi
 
+distroFamily() {
+  case "$1" in
+    alpine) echo alpine ;;
+    debian | ubuntu) echo debian ;;
+    rhel | fedora | centos | rocky | ol) echo rhel ;;
+    *) return 1 ;;
+  esac
+}
+
 distro=""
 # detect distro vendor
 # shellcheck disable=SC1091
 if [ -r /etc/os-release ]; then
+  ID_LIKE=""
   . /etc/os-release
   distro=$ID
+  # Prefer the distro itself, then its closest supported relative.
+  for candidate in "$ID" $ID_LIKE; do
+    if distroFamily "$candidate" >/dev/null; then
+      distro=$candidate
+      break
+    fi
+  done
   XX_OS_VERSION=$VERSION_ID
 fi
 
@@ -140,8 +157,9 @@ if [ -z "$XX_VENDOR" ]; then
     XX_VENDOR="unknown"
   fi
 fi
-case "$XX_VENDOR" in
-  debian | ubuntu | rhel | fedora | centos | rocky | ol) ;;
+vendor_family=$(distroFamily "$XX_VENDOR") || vendor_family=""
+case "$vendor_family" in
+  debian | rhel) ;;
   *) vendor="-${XX_VENDOR}" ;;
 esac
 
@@ -373,14 +391,14 @@ esac
 
 XX_PKG_ARCH=$TARGETARCH
 
-case "$XX_VENDOR" in
-  debian | ubuntu)
+case "$vendor_family" in
+  debian)
     XX_PKG_ARCH=${XX_DEBIAN_ARCH}
     ;;
   alpine)
     XX_PKG_ARCH=${XX_ALPINE_ARCH}
     ;;
-  rhel | fedora | centos | rocky | ol)
+  rhel)
     XX_PKG_ARCH=${XX_RHEL_ARCH}
     ;;
 esac
