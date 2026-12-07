@@ -35,10 +35,6 @@ jobs:
       matrix:
         include:
           -
-            image: alpine:3.20
-            base: alpine
-            allow-failure: false
-          -
             image: alpine:3.21
             base: alpine
             allow-failure: false
@@ -52,6 +48,10 @@ jobs:
             allow-failure: false
           -
             image: alpine:3.24
+            base: alpine
+            allow-failure: false
+          -
+            image: alpine:3.25
             base: alpine
             allow-failure: false
           -
@@ -95,19 +95,7 @@ jobs:
             base: rhel
             allow-failure: false
           -
-            image: fedora:39
-            base: rhel
-            allow-failure: false
-          -
-            image: fedora:40
-            base: rhel
-            allow-failure: false
-          -
-            image: fedora:41
-            base: rhel
-            allow-failure: false
-          -
-            image: fedora:42
+            image: fedora:43
             base: rhel
             allow-failure: false
           -
@@ -115,11 +103,11 @@ jobs:
             base: rhel
             allow-failure: false
           -
-            image: centos:7
+            image: fedora:45
             base: rhel
             allow-failure: false
           -
-            image: rockylinux/rockylinux:8
+            image: quay.io/centos/centos:stream9
             base: rhel
             allow-failure: false
           -
@@ -131,11 +119,11 @@ jobs:
             base: rhel
             allow-failure: false
           -
-            image: oraclelinux:8
+            image: oraclelinux:9
             base: rhel
             allow-failure: false
           -
-            image: oraclelinux:9
+            image: oraclelinux:10
             base: rhel
             allow-failure: false
     with:

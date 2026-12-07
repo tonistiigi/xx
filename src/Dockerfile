@@ -55,7 +55,7 @@ if ! yum install -y epel-release; then
       dnf install -y epel-release
       ;;
     *)
-      yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-${VERSION:0:1}.noarch.rpm
+      yum install -y "https://dl.fedoraproject.org/pub/epel/epel-release-latest-${VERSION_ID%%.*}.noarch.rpm"
       yum update -y
       ;;
   esac
