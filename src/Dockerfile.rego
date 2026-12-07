@@ -5,10 +5,10 @@ default allow := false
 decision := {"allow": allow}
 
 test_matrix := [
-	"centos",
 	"debian",
 	"fedora",
 	"oraclelinux",
+	"quay.io/centos/centos",
 	"redhat/ubi8",
 	"rockylinux/rockylinux",
 	"ubuntu",
