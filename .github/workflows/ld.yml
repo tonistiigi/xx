@@ -251,7 +251,7 @@ jobs:
           merge-multiple: true
       -
         name: GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: prebuilt/ld-${{ env.VERSION }}-${{ github.run_number }}
           tag_name: prebuilt/ld-${{ env.VERSION }}-${{ github.run_number }}
